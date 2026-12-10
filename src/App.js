@@ -1,24 +1,34 @@
-import logo from './logo.svg';
-import './App.css';
+
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import Login from "./Pages/Login";
+import ForgotPassword from "./Pages/ForgotPassword";
+import ResetPassword from "./Pages/ResetPassword";
+import Register from "./Pages/Register";
+import Signup from "./Pages/Signup";
+import Home from "./Pages/Home";
+import Admin from "./Pages/Admin";
+import Customer from "./Pages/Customer";
+import Agent from "./Pages/Agent";
+import { DeliverySocketProvider } from "./components/DeliverySocketProvider";
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <BrowserRouter>
+      <DeliverySocketProvider>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/Admin/dashboard" element={<Admin />} />
+          <Route path="/customer/dashboard" element={<Customer />} />
+          <Route path="/agent/dashboard" element={<Agent />} />
+        </Routes>
+      </DeliverySocketProvider>
+    </BrowserRouter>
   );
 }
 
