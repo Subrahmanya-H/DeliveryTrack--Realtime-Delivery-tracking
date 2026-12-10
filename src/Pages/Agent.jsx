@@ -5,7 +5,9 @@ import { useDeliverySocket } from "../components/DeliverySocketProvider";
 import Hamburger from "../components/hamburger";
 import "./Agent.css";
 
-const API_URL = "http://localhost:5000/api/agent";
+const API_URL = `${(
+  process.env.REACT_APP_API_URL || "http://localhost:5000"
+).replace(/\/$/, "")}/api/agent`;
 const getToken = () =>
   localStorage.getItem("deliveryToken") ||
   sessionStorage.getItem("deliveryToken");

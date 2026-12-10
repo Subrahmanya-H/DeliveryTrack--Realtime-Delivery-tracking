@@ -13,6 +13,12 @@ The React app uses Create React App and sends registration requests to the Expre
 
 The registration endpoint is `POST /api/users/register`. Set `REACT_APP_API_URL` in the React environment if the API is hosted at a different origin, and set `CLIENT_URL` in `server/.env` to the frontend origin.
 
+### Production deployment
+
+The Vercel deployment serves the React frontend; it does not run the Express API or MongoDB. Deploy `server` as a Node service on a host that supports long-running processes and Socket.IO (for example, Render), and use a hosted MongoDB database such as Atlas. A local MongoDB instance and its users are not automatically available to the deployed backend.
+
+Set `REACT_APP_API_URL` in Vercel to the deployed backend origin, then redeploy the frontend because Create React App reads this value at build time. On the backend host, set `MONGO_URI`, a strong `JWT_SECRET`, `CLIENT_URL` to `https://deliverytrackrealtimereliverytracki.vercel.app`, and `GOOGLE_CLIENT_ID` if Google sign-in is enabled. Set the same Google client ID as `REACT_APP_GOOGLE_CLIENT_ID` in Vercel. Start the backend with `npm start` from the `server` directory.
+
 ### Password reset and Google sign-in setup
 
 Password reset uses Gmail SMTP, which is separate from Google sign-in. Enable 2-Step Verification on the sender Google account and create a Google App Password; put the sender address in `GMAIL_USER` and the App Password in `GMAIL_APP_PASSWORD` in `server/.env`. Do not use your normal Gmail password or commit `.env` files.

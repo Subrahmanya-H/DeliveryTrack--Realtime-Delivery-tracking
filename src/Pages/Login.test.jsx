@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import Login from "./Login";
 
 const originalClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID;
+const originalApiUrl = process.env.REACT_APP_API_URL;
 const originalFetch = global.fetch;
 let googleCredentialCallback;
 
@@ -16,6 +17,55 @@ afterEach(() => {
   } else {
     process.env.REACT_APP_GOOGLE_CLIENT_ID = originalClientId;
   }
+  if (originalApiUrl === undefined) {
+    delete process.env.REACT_APP_API_URL;
+  } else {
+    process.env.REACT_APP_API_URL = originalApiUrl;
+  }
+});
+
+test("sends password login to the configured API origin", async () => {
+  process.env.REACT_APP_API_URL = "https://api.deliverytrack.example/";
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      token: "test-token",
+      user: { role: "Customer" },
+    }),
+  });
+
+  render(
+    <MemoryRouter initialEntries={["/login"]}>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route
+          path="/customer/dashboard"
+          element={<p>Customer dashboard</p>}
+        />
+      </Routes>
+    </MemoryRouter>
+  );
+
+  fireEvent.change(screen.getByPlaceholderText("Enter your email or username"), {
+    target: { value: "customer@example.com" },
+  });
+  fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+    target: { value: "correct-password" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+  expect(await screen.findByText("Customer dashboard")).toBeInTheDocument();
+  expect(global.fetch).toHaveBeenCalledWith(
+    "https://api.deliverytrack.example/api/auth/login",
+    expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({
+        username: "customer@example.com",
+        password: "correct-password",
+        rememberMe: false,
+      }),
+    })
+  );
 });
 
 test("sends the selected Google role and redirects a new Agent to its dashboard", async () => {

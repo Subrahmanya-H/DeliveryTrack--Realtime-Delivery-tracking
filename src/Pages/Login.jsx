@@ -5,6 +5,9 @@ import "./Register.css";
 import "./Login.css";
 import signupDeliveryImage from "../assets/signup-delivery.png";
 
+const getApiBaseUrl = () =>
+  (process.env.REACT_APP_API_URL || "http://localhost:5000").replace(/\/$/, "");
+
 function Login() {
   const navigate = useNavigate();
   const googleButtonRef = useRef(null);
@@ -27,9 +30,7 @@ function Login() {
     setGoogleLoading(true);
     setGoogleError("");
     try {
-      const apiBaseUrl = (process.env.REACT_APP_API_URL || "http://localhost:5000")
-        .replace(/\/$/, "");
-      const response = await fetch(`${apiBaseUrl}/api/auth/google`, {
+      const response = await fetch(`${getApiBaseUrl()}/api/auth/google`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -138,7 +139,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/login",
+        `${getApiBaseUrl()}/api/auth/login`,
         {
           method: "POST",
           headers: {
